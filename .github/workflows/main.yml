@@ -18,11 +18,25 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
 
+      - name: Install Gradle
+        run: |
+          wget https://services.gradle.org/distributions/gradle-9.5.1-bin.zip
+          unzip -q gradle-9.5.1-bin.zip
+
       - name: Build Ezka Client
-        run: chmod +x gradlew && ./gradlew build
+        run: |
+          if [ -f build.gradle ]; then
+            cd .
+          elif [ -f EzkaClient-26.2/build.gradle ]; then
+            cd EzkaClient-26.2
+          else
+            echo "build.gradle not found"
+            exit 1
+          fi
+          ../gradle-9.5.1/bin/gradle build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: ezka-client-26.2
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
